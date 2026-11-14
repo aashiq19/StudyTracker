@@ -1,0 +1,71 @@
+@model IEnumerable<StudyTracker.Models.Todo>
+
+@{
+    ViewData["Title"] = "Index";
+    var overdueTodos = ViewBag.OverdueTodos as IEnumerable<StudyTracker.Models.Todo>;
+    var completedTodos = ViewBag.CompletedTodos as IEnumerable<StudyTracker.Models.Todo>;
+
+    async Task RenderRow(StudyTracker.Models.Todo item, string rowClass)
+    {
+        <tr class="@rowClass">
+            <td>@Html.DisplayFor(m => item.CourseName)</td>
+            <td>@Html.DisplayFor(m => item.TaskType)</td>
+            <td>@Html.DisplayFor(m => item.EndingTime)</td>
+            <td>@Html.DisplayFor(m => item.IsCompleted)</td>
+            <td>@Html.DisplayFor(m => item.StartingDate)</td>
+            <td>@Html.DisplayFor(m => item.TimeRemaing)</td>
+            <td>@Html.DisplayFor(m => item.TotalTimeGiven)</td>
+            <td>
+                <a asp-action="Edit" asp-route-id="@item.Id">Edit</a> |
+                <a asp-action="Details" asp-route-id="@item.Id">Details</a> |
+                <a asp-action="Delete" asp-route-id="@item.Id">Delete</a>
+            </td>
+        </tr>
+    }
+}
+
+<h1>Index</h1>
+
+<p>
+    <a asp-action="Create">Create New</a>
+</p>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>@Html.DisplayNameFor(model => model.CourseName)</th>
+            <th>@Html.DisplayNameFor(model => model.TaskType)</th>
+            <th>@Html.DisplayNameFor(model => model.EndingTime)</th>
+            <th>@Html.DisplayNameFor(model => model.IsCompleted)</th>
+            <th>@Html.DisplayNameFor(model => model.StartingDate)</th>
+            <th>@Html.DisplayNameFor(model => model.TimeRemaing)</th>
+            <th>@Html.DisplayNameFor(model => model.TotalTimeGiven)</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @* 1. UNDERDUE (Default white background) *@
+        @foreach (var item in Model)
+        {
+            await RenderRow(item, "");
+        }
+
+        @* 3. COMPLETED (Green background - or change to "table-warning" for yellow) *@
+        @if (completedTodos != null)
+        {
+            foreach (var item in completedTodos)
+            {
+                await RenderRow(item, "table-success");
+            }
+        }
+
+        @* 2. OVERDUE (Red background) *@
+        @if (overdueTodos != null)
+        {
+            foreach (var item in overdueTodos)
+            {
+                await RenderRow(item, "table-danger");
+            }
+        }
+    </tbody>
+</table>

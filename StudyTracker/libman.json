@@ -1,0 +1,13 @@
+{
+  "version": "3.0",
+  "defaultProvider": "cdnjs",
+  "libraries": [
+    {
+      "library": "Chart.js@4.6.1",
+      "destination": "wwwroot/js/",
+      "files": [
+        "chart.umd.min.js"
+      ]
+    }
+  ]
+}

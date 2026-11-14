@@ -1,0 +1,209 @@
+﻿@model StudyTracker.Models.StudySession
+
+@{
+    ViewData["Title"] = "Log Study Session";
+}
+
+<h2>Log Study Session</h2>
+
+@* Live Stopwatch Card with Pause / Resume *@
+<div class="card mb-4 border-primary">
+    <div class="card-body text-center">
+        <h6 class="text-muted mb-1">Live Study Timer</h6>
+        <h1 id="timerDisplay" class="display-4 fw-bold font-monospace my-2">00:00:00</h1>
+
+        <div class="d-flex justify-content-center gap-2 mt-3">
+            <button type="button" id="startBtn" class="btn btn-success px-4">Start</button>
+            <button type="button" id="pauseResumeBtn" class="btn btn-warning px-4" disabled>Pause</button>
+            <button type="button" id="stopBtn" class="btn btn-danger px-4" disabled>Stop & Fill</button>
+            <button type="button" id="resetBtn" class="btn btn-outline-secondary" disabled>Reset</button>
+        </div>
+        <small id="timerStatus" class="text-muted d-block mt-2">Click Start when you begin studying.</small>
+    </div>
+</div>
+
+<form asp-action="Create" method="post" id="sessionForm">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+    <div class="mb-3">
+        <label asp-for="CourseId" class="form-label">Course</label>
+        <select asp-for="CourseId" asp-items="ViewBag.CourseList" class="form-select">
+            <option value="">-- Select Course --</option>
+        </select>
+        <span asp-validation-for="CourseId" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Description" class="form-label"></label>
+        <input asp-for="Description" class="form-control" placeholder="e.g., Chapter 4 revision" />
+        <span asp-validation-for="Description" class="text-danger"></span>
+    </div>
+
+    <div class="row">
+        <div class="col-md-6 mb-3">
+            <label asp-for="StartTime" class="form-label"></label>
+            <input asp-for="StartTime" id="startTimeInput" type="datetime-local" class="form-control" />
+            <span asp-validation-for="StartTime" class="text-danger"></span>
+        </div>
+
+        <div class="col-md-6 mb-3">
+            <label asp-for="EndTime" class="form-label"></label>
+            <input asp-for="EndTime" id="endTimeInput" type="datetime-local" class="form-control" />
+            <span asp-validation-for="EndTime" class="text-danger"></span>
+        </div>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Save Session</button>
+    <a asp-action="Index" class="btn btn-secondary">Back to Report</a>
+</form>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+
+    <script>
+        const STORAGE_KEY = 'studyTimerState';
+        let timerInterval = null;
+
+        // Timer state: { initialStart: number, runStart: number | null, accumulatedMs: number, isPaused: boolean }
+        let state = null;
+
+        const timerDisplay = document.getElementById('timerDisplay');
+        const timerStatus = document.getElementById('timerStatus');
+        const startBtn = document.getElementById('startBtn');
+        const pauseResumeBtn = document.getElementById('pauseResumeBtn');
+        const stopBtn = document.getElementById('stopBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const startTimeInput = document.getElementById('startTimeInput');
+        const endTimeInput = document.getElementById('endTimeInput');
+
+        function toLocalDateTimeString(date) {
+            const pad = (n) => String(n).padStart(2, '0');
+            return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+        }
+
+        function formatElapsed(ms) {
+            const totalSeconds = Math.floor(ms / 1000);
+            const hrs = String(Math.floor(totalSeconds / 3600)).padStart(2, '0');
+            const mins = String(Math.floor((totalSeconds % 3600) / 60)).padStart(2, '0');
+            const secs = String(totalSeconds % 60).padStart(2, '0');
+            return `${hrs}:${mins}:${secs}`;
+        }
+
+        function getActiveElapsedMs() {
+            if (!state) return 0;
+            return state.isPaused
+                ? state.accumulatedMs
+                : state.accumulatedMs + (Date.now() - state.runStart);
+        }
+
+        function saveState() {
+            if (state) localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            else localStorage.removeItem(STORAGE_KEY);
+        }
+
+        function renderUI() {
+            if (!state) return;
+
+            startTimeInput.value = toLocalDateTimeString(new Date(state.initialStart));
+            timerDisplay.textContent = formatElapsed(getActiveElapsedMs());
+
+            startBtn.disabled = true;
+            pauseResumeBtn.disabled = false;
+            stopBtn.disabled = false;
+            resetBtn.disabled = false;
+
+            clearInterval(timerInterval);
+
+            if (state.isPaused) {
+                pauseResumeBtn.textContent = 'Resume';
+                pauseResumeBtn.classList.replace('btn-warning', 'btn-info');
+                timerStatus.textContent = 'Timer paused. Click Resume to continue studying.';
+            } else {
+                pauseResumeBtn.textContent = 'Pause';
+                pauseResumeBtn.classList.replace('btn-info', 'btn-warning');
+                const startStr = new Date(state.initialStart).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                timerStatus.textContent = `Running (started at ${startStr})`;
+                timerInterval = setInterval(() => {
+                    timerDisplay.textContent = formatElapsed(getActiveElapsedMs());
+                }, 1000);
+            }
+        }
+
+        // Restore saved state on page load/refresh
+        const savedJson = localStorage.getItem(STORAGE_KEY);
+        if (savedJson) {
+            state = JSON.parse(savedJson);
+            renderUI();
+        }
+
+        startBtn.addEventListener('click', () => {
+            const now = Date.now();
+            state = { initialStart: now, runStart: now, accumulatedMs: 0, isPaused: false };
+            saveState();
+            renderUI();
+        });
+
+        pauseResumeBtn.addEventListener('click', () => {
+            if (!state) return;
+            const now = Date.now();
+
+            if (!state.isPaused) {
+                // Pause: bank elapsed time so far
+                state.accumulatedMs += (now - state.runStart);
+                state.runStart = null;
+                state.isPaused = true;
+            } else {
+                // Resume: start a fresh run segment
+                state.runStart = now;
+                state.isPaused = false;
+            }
+
+            saveState();
+            renderUI();
+        });
+
+        stopBtn.addEventListener('click', () => {
+            if (!state) return;
+            clearInterval(timerInterval);
+
+            const activeMs = getActiveElapsedMs();
+            const startDate = new Date(state.initialStart);
+            // Calculate EndTime using actual active study time (excluding paused breaks)
+            let endDate = new Date(state.initialStart + Math.max(activeMs, 60000));
+
+            startTimeInput.value = toLocalDateTimeString(startDate);
+            endTimeInput.value = toLocalDateTimeString(endDate);
+
+            state = null;
+            saveState();
+
+            startBtn.disabled = false;
+            pauseResumeBtn.disabled = true;
+            pauseResumeBtn.textContent = 'Pause';
+            pauseResumeBtn.classList.replace('btn-info', 'btn-warning');
+            stopBtn.disabled = true;
+            timerStatus.textContent = `Stopped (${formatElapsed(activeMs)} active study time). Select your course and click Save Session.`;
+        });
+
+        resetBtn.addEventListener('click', () => {
+            clearInterval(timerInterval);
+            state = null;
+            saveState();
+            timerDisplay.textContent = '00:00:00';
+            startBtn.disabled = false;
+            pauseResumeBtn.disabled = true;
+            pauseResumeBtn.textContent = 'Pause';
+            pauseResumeBtn.classList.replace('btn-info', 'btn-warning');
+            stopBtn.disabled = true;
+            resetBtn.disabled = true;
+            timerStatus.textContent = 'Timer reset.';
+        });
+
+        document.getElementById('sessionForm').addEventListener('submit', () => {
+            state = null;
+            saveState();
+        });
+    </script>
+}

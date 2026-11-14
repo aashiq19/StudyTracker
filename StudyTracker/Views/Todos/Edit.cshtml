@@ -1,0 +1,69 @@
+@model StudyTracker.Models.Todo
+
+@{
+    ViewData["Title"] = "Edit";
+}
+
+<h1>Edit</h1>
+
+<h4>Todo</h4>
+<hr />
+<div class="row">
+    <div class="col-md-4">
+        <form asp-action="Edit">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <input type="hidden" asp-for="Id" />
+            <div class="form-group">
+                <label asp-for="CourseId" class="control-label">Course Name</label>
+                <select asp-for="CourseId" asp-items="ViewBag.courseSelectListItem" class="form-control">
+                    <option value="">-- Select Course --</option>
+                </select>
+                <span asp-validation-for="CourseId" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="TaskType" class="control-label">Task Type</label>
+                <select asp-for="TaskType" asp-items="ViewBag.TaskTypeList" class="form-control">
+                    <option value="">-- Select Task Type --</option>
+                </select>
+                <span asp-validation-for="TaskType" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="EndingTime" class="control-label"></label>
+                <input asp-for="EndingTime" class="form-control" />
+                <span asp-validation-for="EndingTime" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="IsCompleted" class="control-label"></label>
+                <input asp-for="IsCompleted" class="form-check-input" />
+                <span asp-validation-for="IsCompleted" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="StartingDate" class="control-label"></label>
+                <input asp-for="StartingDate" class="form-control" />
+                <span asp-validation-for="StartingDate" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="TimeRemaing" class="control-label"></label>
+                <input asp-for="TimeRemaing" class="form-control" />
+                <span asp-validation-for="TimeRemaing" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="TotalTimeGiven" class="control-label"></label>
+                <input asp-for="TotalTimeGiven" class="form-control" />
+                <span asp-validation-for="TotalTimeGiven" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <input type="submit" value="Save" class="btn btn-primary" />
+            </div>
+        </form>
+    </div>
+</div>
+
+<div>
+    <a asp-action="Index">Back to List</a>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}
