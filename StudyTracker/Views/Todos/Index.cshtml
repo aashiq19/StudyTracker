@@ -9,11 +9,11 @@
     {
         <tr class="@rowClass">
             <td>@Html.DisplayFor(m => item.CourseName)</td>
-            <td>@Html.DisplayFor(m => item.TaskType)</td>
+            <td>@Html.DisplayFor(m => item.AssesmentCategory.Name)</td>
             <td>@Html.DisplayFor(m => item.EndingTime)</td>
             <td>@Html.DisplayFor(m => item.IsCompleted)</td>
             <td>@Html.DisplayFor(m => item.StartingDate)</td>
-            <td>@Html.DisplayFor(m => item.TimeRemaing)</td>
+            <td> @(item.EndingTime >= DateTime.Now ? item.TimeRemaing.ToString() : "N/A")</td>
             <td>@Html.DisplayFor(m => item.TotalTimeGiven)</td>
             <td>
                 <a asp-action="Edit" asp-route-id="@item.Id">Edit</a> |
@@ -34,7 +34,7 @@
     <thead>
         <tr>
             <th>@Html.DisplayNameFor(model => model.CourseName)</th>
-            <th>@Html.DisplayNameFor(model => model.TaskType)</th>
+            <th>@Html.DisplayNameFor(model => model.AssesmentCategory.Name)</th>
             <th>@Html.DisplayNameFor(model => model.EndingTime)</th>
             <th>@Html.DisplayNameFor(model => model.IsCompleted)</th>
             <th>@Html.DisplayNameFor(model => model.StartingDate)</th>

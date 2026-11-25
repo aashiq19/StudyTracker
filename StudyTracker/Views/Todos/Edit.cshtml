@@ -15,19 +15,20 @@
             <input type="hidden" asp-for="Id" />
             <div class="form-group">
                 <label asp-for="CourseId" class="control-label">Course Name</label>
-                <select asp-for="CourseId" asp-items="ViewBag.courseSelectListItem" class="form-control">
+                <select asp-for="CourseId" asp-items="ViewBag.CourseId" class="form-control">
                     <option value="">-- Select Course --</option>
                 </select>
                 <span asp-validation-for="CourseId" class="text-danger"></span>
             </div>
-
+            
             <div class="form-group">
-                <label asp-for="TaskType" class="control-label">Task Type</label>
-                <select asp-for="TaskType" asp-items="ViewBag.TaskTypeList" class="form-control">
-                    <option value="">-- Select Task Type --</option>
+                <label asp-for="AssesmentCategoryId" class="control-label"></label>
+                <select asp-for="AssesmentCategoryId" asp-items="ViewBag.CategoryList" class="form-select">
+                    <option value="">-- Select Assessment Category --</option>
                 </select>
-                <span asp-validation-for="TaskType" class="text-danger"></span>
+                <span asp-validation-for="AssesmentCategoryId" class="text-danger"></span>
             </div>
+
             <div class="form-group">
                 <label asp-for="EndingTime" class="control-label"></label>
                 <input asp-for="EndingTime" class="form-control" />

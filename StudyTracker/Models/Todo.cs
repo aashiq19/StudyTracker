@@ -1,5 +1,4 @@
-﻿using StudyTracker.Enum;
-using System.ComponentModel;
+﻿using System.ComponentModel;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
@@ -9,11 +8,8 @@ public class Todo
 {
     public int Id { get; set; }
 
-    //public Course Course { get; set; }
-    // 1. Add the explicit Foreign Key
+    [Display(Name = "Course")]
     public int CourseId { get; set; }
-
-    // 2. Make the navigation property nullable so Create/Edit forms don't fail validation
     public Course? Course { get; set; }
 
     // 3. Optional: Computed property to easily access Course.Name
@@ -21,9 +17,11 @@ public class Todo
     [DisplayName("Course Name")]
     public string CourseName => Course?.Name ?? "N/A";
 
-    [DisplayName("Assesment Type")]
-    public TaskType TaskType { get; set; }
+    [Display(Name = "Assessment Category")]
+    public int AssesmentCategoryId { get; set; }
+    public AssesmentCategory? AssesmentCategory { get; set; }
 
+    [DisplayName("Deadline")]
     [DataType(DataType.Date)]
     public DateTime EndingTime { get; set; } = DateTime.Now;
 
@@ -31,6 +29,7 @@ public class Todo
     [DisplayName("Done")]
     public bool IsCompleted { get; set; } = false;
 
+    [DisplayName("Starting Time")]
     [DataType(DataType.Date)]
     public DateTime StartingDate { get; set; } = DateTime.Now;
 
@@ -38,12 +37,16 @@ public class Todo
     [DisplayName("Time Remaing")]
     public int TimeRemaing
     {
-        get { return EndingTime.Day - DateTime.Now.Day >= 0 ? EndingTime.Day - DateTime.Now.Day : 0; }
+        get
+        {
+            int c = (EndingTime.Date - DateTime.Now.Date).Days;
+            return (c >= 0 ? c : 0);
+        }
     }
     [NotMapped]
     [DisplayName("Total Given Days")]
     public int TotalTimeGiven
     {
-        get { return EndingTime.Day - StartingDate.Day; }
+        get { return (EndingTime.Date - StartingDate.Date).Days; }
     }
 }

@@ -3,7 +3,7 @@ using StudyTracker.ServiceContracts;
 
 namespace StudyTracker.Service;
 
-public class TodoService:ITodoService
+public class TodoService : ITodoService
 {
     public static List<Todo> todos = new List<Todo>();
     public List<Todo> getAllTodos()

@@ -2,10 +2,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
-using StudyTracker.Enum;
 using StudyTracker.Models;
-using System.ComponentModel;
-using System.Reflection;
 
 public class TodosController : Controller
 {
@@ -15,6 +12,14 @@ public class TodosController : Controller
     {
         _context = context;
     }
+    private async Task _populateDropdownsAsync(int? selectedCourseId = null, int? selectedCategoryId = null)
+    {
+        ViewBag.CourseId = new SelectList(
+            await _context.Courses.AsNoTracking().ToListAsync(), "Id", "Name", selectedCourseId);
+
+        ViewBag.CategoryList = new SelectList(
+            await _context.AssesmentCategories.AsNoTracking().ToListAsync(), "Id", "Name", selectedCategoryId);
+    }
 
     // GET: TODOS
     public async Task<IActionResult> Index()
@@ -23,23 +28,29 @@ public class TodosController : Controller
 
         // 1. Underdue (Active & time remaining)
         var underdueTodos = await _context.Todo
+            .AsNoTracking()
             .Where(t => !t.IsCompleted && t.EndingTime > now)
             .OrderBy(t => t.EndingTime)
             .Include(t => t.Course)
+            .Include(t => t.AssesmentCategory)
             .ToListAsync();
 
         // 2. Overdue (Not completed & deadline passed)
         ViewBag.OverdueTodos = await _context.Todo
+            .AsNoTracking()
             .Where(t => !t.IsCompleted && t.EndingTime <= now)
             .OrderBy(t => t.EndingTime)
             .Include(t => t.Course)
+            .Include(t => t.AssesmentCategory)
             .ToListAsync();
 
         // 3. Completed (Finished regardless of time)
         ViewBag.CompletedTodos = await _context.Todo
+            .AsNoTracking()
             .Where(t => t.IsCompleted)
             .OrderByDescending(t => t.EndingTime)
             .Include(t => t.Course)
+            .Include(t => t.AssesmentCategory)
             .ToListAsync();
 
         return View(underdueTodos);
@@ -55,6 +66,7 @@ public class TodosController : Controller
 
         var todo = await _context.Todo
             .Include(t => t.Course)
+            .Include(t => t.AssesmentCategory)
             .FirstOrDefaultAsync(m => m.Id == id);
         if (todo == null)
         {
@@ -65,34 +77,18 @@ public class TodosController : Controller
     }
 
     // GET: TODOS/Create
-    public async Task<IActionResult> CreateAsync()
+    // GET: TODOS/Create
+    public async Task<IActionResult> Create()
     {
-        ViewBag.courseSelectListItem = await _context.Courses.Select(c => new SelectListItem
-        {
-            Value = c.Id.ToString(),
-            Text = c.Name
-        }).ToListAsync();
-
-
-        ViewBag.TaskTypeList = Enum.GetValues<TaskType>()
-       .Select(t => new SelectListItem
-       {
-           Value = ((int)t).ToString(),
-           Text = typeof(TaskType)
-               .GetField(t.ToString())?
-               .GetCustomAttribute<DescriptionAttribute>()?.Description ?? t.ToString()
-       }).ToList();
-
-
-        return View(new Todo());
+        Todo todo = new Todo();
+        await _populateDropdownsAsync(todo.CourseId, todo.AssesmentCategoryId);
+        return View(todo);
     }
 
     // POST: TODOS/Create
-    // To protect from overposting attacks, enable the specific properties you want to bind to.
-    // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Create([Bind("Id,CourseId,Course,CourseName,TaskType,EndingTime,IsCompleted,StartingDate,TimeRemaing,TotalTimeGiven")] Todo todo)
+    public async Task<IActionResult> Create([Bind("Id,CourseId,CourseName,EndingTime,IsCompleted,StartingDate,TimeRemaing,TotalTimeGiven,AssesmentCategoryId")] Todo todo)
     {
         if (ModelState.IsValid)
         {
@@ -100,6 +96,8 @@ public class TodosController : Controller
             await _context.SaveChangesAsync();
             return RedirectToAction(nameof(Index));
         }
+
+        await _populateDropdownsAsync(todo.CourseId, todo.AssesmentCategoryId);
         return View(todo);
     }
 
@@ -110,36 +108,24 @@ public class TodosController : Controller
         {
             return NotFound();
         }
-        var todo = await _context.Todo.Include(t => t.Course).FirstOrDefaultAsync(t => t.Id == id);
+
+        var todo = await _context.Todo
+            .AsNoTracking()
+            .FirstOrDefaultAsync(t => t.Id == id);
+
         if (todo == null)
         {
             return NotFound();
         }
-        ViewBag.courseSelectListItem = await _context.Courses.Select(c => new SelectListItem
-        {
-            Value = c.Id.ToString(),
-            Text = c.Name
-        }).ToListAsync();
 
-
-        ViewBag.TaskTypeList = Enum.GetValues<TaskType>()
-       .Select(t => new SelectListItem
-       {
-           Value = ((int)t).ToString(),
-           Text = typeof(TaskType)
-               .GetField(t.ToString())?
-               .GetCustomAttribute<DescriptionAttribute>()?.Description ?? t.ToString()
-       }).ToList();
-
+        await _populateDropdownsAsync(todo.CourseId, todo.AssesmentCategoryId);
         return View(todo);
     }
 
     // POST: TODOS/Edit/5
-    // To protect from overposting attacks, enable the specific properties you want to bind to.
-    // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Edit(int? id, [Bind("Id,CourseId,Course,CourseName,TaskType,EndingTime,IsCompleted,StartingDate,TimeRemaing,TotalTimeGiven")] Todo todo)
+    public async Task<IActionResult> Edit(int id, [Bind("Id,CourseId,CourseName,EndingTime,IsCompleted,StartingDate,TimeRemaing,TotalTimeGiven,AssesmentCategoryId")] Todo todo)
     {
         if (id != todo.Id)
         {
@@ -166,6 +152,8 @@ public class TodosController : Controller
             }
             return RedirectToAction(nameof(Index));
         }
+
+        await _populateDropdownsAsync(todo.CourseId, todo.AssesmentCategoryId);
         return View(todo);
     }
 
@@ -179,6 +167,7 @@ public class TodosController : Controller
 
         var todo = await _context.Todo
             .Include(t => t.Course)
+            .Include(t => t.AssesmentCategory)
             .FirstOrDefaultAsync(m => m.Id == id);
         if (todo == null)
         {

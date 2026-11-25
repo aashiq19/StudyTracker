@@ -21,6 +21,65 @@ namespace StudyTracker.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
+            modelBuilder.Entity("StudyTracker.Models.AssesmentCategory", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("AssesmentCategories");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Name = "Assignment"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Name = "Quiz"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Name = "Mid"
+                        },
+                        new
+                        {
+                            Id = 4,
+                            Name = "Final"
+                        },
+                        new
+                        {
+                            Id = 5,
+                            Name = "Lab Assignment"
+                        },
+                        new
+                        {
+                            Id = 6,
+                            Name = "Lab Quiz"
+                        },
+                        new
+                        {
+                            Id = 7,
+                            Name = "Lab Mid"
+                        },
+                        new
+                        {
+                            Id = 8,
+                            Name = "Lab Final"
+                        });
+                });
+
             modelBuilder.Entity("StudyTracker.Models.Course", b =>
                 {
                     b.Property<int>("Id")
@@ -72,6 +131,9 @@ namespace StudyTracker.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<int>("AssesmentCategoryId")
+                        .HasColumnType("int");
+
                     b.Property<int>("CourseId")
                         .HasColumnType("int");
 
@@ -84,10 +146,9 @@ namespace StudyTracker.Migrations
                     b.Property<DateTime>("StartingDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<int>("TaskType")
-                        .HasColumnType("int");
-
                     b.HasKey("Id");
+
+                    b.HasIndex("AssesmentCategoryId");
 
                     b.HasIndex("CourseId");
 
@@ -107,11 +168,19 @@ namespace StudyTracker.Migrations
 
             modelBuilder.Entity("StudyTracker.Models.Todo", b =>
                 {
+                    b.HasOne("StudyTracker.Models.AssesmentCategory", "AssesmentCategory")
+                        .WithMany()
+                        .HasForeignKey("AssesmentCategoryId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
                     b.HasOne("StudyTracker.Models.Course", "Course")
                         .WithMany()
                         .HasForeignKey("CourseId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.Navigation("AssesmentCategory");
 
                     b.Navigation("Course");
                 });
