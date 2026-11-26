@@ -93,8 +93,10 @@
                         </small>
                     </div>
 
-                    <form asp-action="CompleteReview" asp-route-id="@r.Id" method="post" class="m-0">
-                        <button type="submit" class="btn btn-sm btn-success">✓ Mark Reviewed</button>
+                    <form asp-action="CompleteReview" asp-route-id="@r.Id" method="post" class="d-flex align-items-center gap-2 m-0">
+                        <input type="text" name="notes" class="form-control form-control-sm" style="width: 220px;"
+                               placeholder="Optional recall note..." maxlength="300" />
+                        <button type="submit" class="btn btn-sm btn-success text-nowrap">✓ Mark Reviewed</button>
                     </form>
                 </div>
             }

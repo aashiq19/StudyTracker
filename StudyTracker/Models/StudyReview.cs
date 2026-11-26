@@ -1,4 +1,5 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using System.ComponentModel.DataAnnotations;
 
 namespace StudyTracker.Models;
 
@@ -17,4 +18,8 @@ public class StudyReview
     public bool IsReviewed { get; set; }
 
     public DateTime? ReviewedAt { get; set; }
+
+    [StringLength(300)]
+    public string? Notes { get; set; }
+
 }

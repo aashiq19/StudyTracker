@@ -107,13 +107,17 @@ public class StudySessionsController : Controller
 
         var tomorrow = now.Date.AddDays(1);
         var dueReviews = await _context.StudyReviews
-            .AsNoTracking()
-            .Include(r => r.StudySession)
-                .ThenInclude(s => s!.Course)
-            .Where(r => !r.IsReviewed && r.DueDate < tomorrow)
-            .OrderBy(r => r.DueDate)
-            .ThenBy(r => r.IntervalDays)
-            .ToListAsync();
+    .AsNoTrackingWithIdentityResolution()
+    .Include(r => r.StudySession)
+        .ThenInclude(s => s!.Course)
+    .Include(r => r.StudySession)
+        .ThenInclude(s => s!.Reviews)
+    .Where(r => !r.IsReviewed && r.DueDate < tomorrow)
+    .OrderBy(r => r.DueDate)
+    .ThenBy(r => r.IntervalDays)
+    .ToListAsync();
+
+
 
 
         var viewModel = new StudyReportViewModel
@@ -290,19 +294,36 @@ public class StudySessionsController : Controller
     // POST: StudySessions/CompleteReview/5
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> CompleteReview(int id)
+    public async Task<IActionResult> CompleteReview(int id, string? notes)
     {
         var review = await _context.StudyReviews.FindAsync(id);
         if (review != null)
         {
             review.IsReviewed = true;
             review.ReviewedAt = DateTime.Now;
+            review.Notes = string.IsNullOrWhiteSpace(notes) ? null : notes.Trim();
             _context.Update(review);
             await _context.SaveChangesAsync();
         }
 
         return RedirectToAction(nameof(Index));
     }
+    // GET: StudySessions/BackupDatabase
+    [HttpGet]
+    public async Task<IActionResult> BackupDatabase()
+    {
+        var tempBackupPath = Path.Combine(
+            Path.GetTempPath(),
+            $"StudyTracker_Backup_{DateTime.Now:yyyyMMdd_HHmmss}.db");
 
+        // VACUUM INTO creates a clean, consistent snapshot even while the app & WAL mode are active
+        await _context.Database.ExecuteSqlRawAsync($"VACUUM INTO '{tempBackupPath.Replace("'", "''")}'");
+
+        var fileBytes = await System.IO.File.ReadAllBytesAsync(tempBackupPath);
+        System.IO.File.Delete(tempBackupPath);
+
+        var downloadName = $"StudyTracker_Backup_{DateTime.Now:yyyy-MM-dd}.db";
+        return File(fileBytes, "application/octet-stream", downloadName);
+    }
 
 }

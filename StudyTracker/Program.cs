@@ -1,19 +1,21 @@
 using Microsoft.EntityFrameworkCore;
-using StudyTracker.Service;
-using StudyTracker.ServiceContracts;
 
 var builder = WebApplication.CreateBuilder(args);
-//var connectionString = builder.Configuration.GetConnectionString("StudyTrackerContext") ?? throw new InvalidOperationException("Connection string 'StudyTrackerContext' not found.");
 
-//builder.Services.AddDbContext<StudyTrackerContext>(options => options.UseSqlServer(connectionString));
+// Automatically resolves to C:\Users\<Name>\AppData\Local\StudyTracker on any Windows PC
+var appDataFolder = Path.Combine(
+    Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+    "StudyTracker");
+
+Directory.CreateDirectory(appDataFolder); // Creates the folder automatically if missing
+
+var dbPath = Path.Combine(appDataFolder, "StudyTracker.db");
+
 builder.Services.AddDbContext<StudyTrackerContext>(options =>
-    options.UseSqlite(builder.Configuration.GetConnectionString("DefaultConnection"))); // for sqlite
-
-
+    options.UseSqlite($"Data Source={dbPath}").UseQueryTrackingBehavior(QueryTrackingBehavior.NoTracking));
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
-builder.Services.AddSingleton<ITodoService, TodoService>();
 
 var app = builder.Build();
 
@@ -23,6 +25,10 @@ using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<StudyTrackerContext>();
     db.Database.EnsureCreated();
+    if (app.Environment.IsDevelopment())
+    {
+        //DbSeeder.SeedTestData(db);// disable seed data
+    }
 }
 
 // Configure the HTTP request pipeline.
