@@ -52,6 +52,11 @@
             <span asp-validation-for="EndTime" class="text-danger"></span>
         </div>
     </div>
+    <div class="form-check mb-3">
+        <input asp-for="EnableSpacedRepetition" class="form-check-input" />
+        <label asp-for="EnableSpacedRepetition" class="form-check-label fw-semibold"></label>
+        <div class="form-text">Automatically schedules revision reminders at +1, +3, +7, +14, and +30 days.</div>
+    </div>
 
     <button type="submit" class="btn btn-primary">Save Session</button>
     <a asp-action="Index" class="btn btn-secondary">Back to Report</a>

@@ -2,6 +2,8 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using StudyTracker.Models;
+namespace StudyTracker.Controllers;
+
 
 public class AssesmentCategoriesController : Controller
 {

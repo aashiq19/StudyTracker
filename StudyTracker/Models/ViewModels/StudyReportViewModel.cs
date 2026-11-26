@@ -23,6 +23,8 @@ public class StudyReportViewModel
 
     public List<string> ChartLabels { get; set; } = new();
     public List<double> ChartHours { get; set; } = new();
+
+    public List<StudyReview> DueReviews { get; set; } = new();
 }
 
 public class CourseStudySummary

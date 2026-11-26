@@ -71,6 +71,7 @@ public class StudySessionsController : Controller
         // Fetch all sessions for the selected month
         var monthSessions = await _context.StudySessions
             .Include(s => s.Course)
+            .Include(s => s.Reviews)
             .Where(s => s.StartTime >= startOfMonth && s.StartTime < endOfMonth)
             .OrderByDescending(s => s.StartTime)
             .ToListAsync();
@@ -103,6 +104,18 @@ public class StudySessionsController : Controller
             .Where(s => s.StartTime >= startOfToday && s.StartTime < endOfToday)
             .ToListAsync())
             .Sum(s => s.DurationMinutes);
+
+        var tomorrow = now.Date.AddDays(1);
+        var dueReviews = await _context.StudyReviews
+            .AsNoTracking()
+            .Include(r => r.StudySession)
+                .ThenInclude(s => s!.Course)
+            .Where(r => !r.IsReviewed && r.DueDate < tomorrow)
+            .OrderBy(r => r.DueDate)
+            .ThenBy(r => r.IntervalDays)
+            .ToListAsync();
+
+
         var viewModel = new StudyReportViewModel
         {
             SelectedYear = targetYear,
@@ -133,6 +146,7 @@ public class StudySessionsController : Controller
             ChartLabels = chartLabels,
             ChartHours = chartHours,
 
+            DueReviews = dueReviews,
         };
 
         return View(viewModel);
@@ -163,6 +177,22 @@ public class StudySessionsController : Controller
             session.Id = Guid.NewGuid();
             _context.Add(session);
             await _context.SaveChangesAsync();
+
+            if (session.EnableSpacedRepetition)
+            {
+                int[] intervals = { 1, 3, 7, 14, 30 };
+                var reviews = intervals.Select(days => new StudyReview
+                {
+                    StudySessionId = session.Id,
+                    IntervalDays = days,
+                    DueDate = session.StartTime.Date.AddDays(days),
+                    IsReviewed = false
+                });
+
+                _context.StudyReviews.AddRange(reviews);
+                await _context.SaveChangesAsync();
+            }
+
             return RedirectToAction(nameof(Index));
         }
 
@@ -226,5 +256,53 @@ public class StudySessionsController : Controller
 
         return RedirectToAction(nameof(Index));
     }
+
+
+
+    // POST: StudySessions/ScheduleReviews/5 (For existing sessions)
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> ScheduleReviews(Guid id)
+    {
+        var session = await _context.StudySessions
+            .Include(s => s.Reviews)
+            .FirstOrDefaultAsync(s => s.Id == id);
+
+        if (session != null && !session.Reviews.Any())
+        {
+            int[] intervals = { 1, 3, 7, 14, 30 };
+            var reviews = intervals.Select(days => new StudyReview
+            {
+                StudySessionId = session.Id,
+                IntervalDays = days,
+                DueDate = session.StartTime.Date.AddDays(days),
+                IsReviewed = false
+            });
+
+            _context.StudyReviews.AddRange(reviews);
+            await _context.SaveChangesAsync();
+        }
+
+        return RedirectToAction(nameof(Index));
+    }
+
+
+    // POST: StudySessions/CompleteReview/5
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> CompleteReview(int id)
+    {
+        var review = await _context.StudyReviews.FindAsync(id);
+        if (review != null)
+        {
+            review.IsReviewed = true;
+            review.ReviewedAt = DateTime.Now;
+            _context.Update(review);
+            await _context.SaveChangesAsync();
+        }
+
+        return RedirectToAction(nameof(Index));
+    }
+
 
 }

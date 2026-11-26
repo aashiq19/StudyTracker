@@ -7,6 +7,7 @@ public class StudyTrackerContext(DbContextOptions<StudyTrackerContext> options) 
     public DbSet<Course> Courses { get; set; } = default!;
     public DbSet<StudySession> StudySessions { get; set; } = default!;
     public DbSet<AssesmentCategory> AssesmentCategories { get; set; } = default!;
+    public DbSet<StudyReview> StudyReviews { get; set; } = default!;
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

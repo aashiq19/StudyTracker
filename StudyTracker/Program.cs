@@ -7,7 +7,7 @@ var builder = WebApplication.CreateBuilder(args);
 
 //builder.Services.AddDbContext<StudyTrackerContext>(options => options.UseSqlServer(connectionString));
 builder.Services.AddDbContext<StudyTrackerContext>(options =>
-    options.UseSqlite(builder.Configuration.GetConnectionString("DefaultConnection")));
+    options.UseSqlite(builder.Configuration.GetConnectionString("DefaultConnection"))); // for sqlite
 
 
 
@@ -17,6 +17,7 @@ builder.Services.AddSingleton<ITodoService, TodoService>();
 
 var app = builder.Build();
 
+//for sqlite
 // Automatically create StudyTracker.db and its tables if they don't exist yet
 using (var scope = app.Services.CreateScope())
 {

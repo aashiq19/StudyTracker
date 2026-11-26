@@ -25,4 +25,11 @@ public class StudySession
     [Display(Name = "Course")]
     public int CourseId { get; set; }
     public Course? Course { get; set; }
+
+    // Add inside your existing StudySession class:
+    [NotMapped]
+    [Display(Name = "Schedule Spaced Repetition (1, 3, 7, 14, 30 days)")]
+    public bool EnableSpacedRepetition { get; set; }
+
+    public List<StudyReview> Reviews { get; set; } = new();
 }

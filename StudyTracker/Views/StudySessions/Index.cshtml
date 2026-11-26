@@ -68,6 +68,41 @@
     </div>
 </div>
 
+@if (Model.DueReviews.Any())
+{
+    <div class="card mb-4 border-warning shadow-sm">
+        <div class="card-header bg-warning bg-opacity-25 d-flex justify-content-between align-items-center">
+            <h5 class="mb-0">Spaced Repetition: Reviews Due (@Model.DueReviews.Count)</h5>
+            <small class="text-muted">1d · 3d · 7d · 14d · 30d cycle</small>
+        </div>
+        <div class="list-group list-group-flush">
+            @foreach (var r in Model.DueReviews)
+            {
+                bool isOverdue = r.DueDate.Date < DateTime.Now.Date;
+                <div class="list-group-item d-flex flex-wrap justify-content-between align-items-center gap-2">
+                    <div>
+                        <span class="badge bg-primary me-1">@r.StudySession?.Course?.Name</span>
+                        <span class="badge bg-secondary me-2">Day +@r.IntervalDays</span>
+                        <strong>@(string.IsNullOrWhiteSpace(r.StudySession?.Description) ? "General Study Session" : r.StudySession.Description)</strong>
+                        <small class="text-muted d-block">
+                            Studied on @r.StudySession?.StartTime.ToString("dd MMM yyyy")
+                            @if (isOverdue)
+                            {
+                                <span class="text-danger fw-semibold"> · Overdue (was due @r.DueDate.ToString("dd MMM"))</span>
+                            }
+                        </small>
+                    </div>
+
+                    <form asp-action="CompleteReview" asp-route-id="@r.Id" method="post" class="m-0">
+                        <button type="submit" class="btn btn-sm btn-success">✓ Mark Reviewed</button>
+                    </form>
+                </div>
+            }
+        </div>
+    </div>
+}
+
+
 @* Summary Cards *@
 <div class="row mb-4">
     <div class="col-md-4">
@@ -173,6 +208,18 @@
                           onsubmit="return confirm('Delete this study session?');">
                         <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
                     </form>
+                    @if (!s.Reviews.Any())
+                    {
+                        <form asp-action="ScheduleReviews" asp-route-id="@s.Id" method="post" class="d-inline">
+                            <button type="submit" class="btn btn-sm btn-outline-success" title="Schedule 1, 3, 7, 14, 30 day reviews">+ Spaced Rep</button>
+                        </form>
+                    }
+                    else
+                    {
+                        int done = s.Reviews.Count(r => r.IsReviewed);
+                        <span class="badge bg-light text-dark border ms-1" title="Spaced Repetition Progress">@done/@s.Reviews.Count reviewed</span>
+                    }
+
                 </td>
             </tr>
         }
