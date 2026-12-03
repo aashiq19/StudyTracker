@@ -5,7 +5,7 @@ var builder = WebApplication.CreateBuilder(args);
 // Automatically resolves to C:\Users\<Name>\AppData\Local\StudyTracker on any Windows PC
 var appDataFolder = Path.Combine(
     Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-    "StudyTracker");
+    "StudyTracker/devDB");
 
 Directory.CreateDirectory(appDataFolder); // Creates the folder automatically if missing
 
@@ -24,10 +24,11 @@ var app = builder.Build();
 using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<StudyTrackerContext>();
-    db.Database.EnsureCreated();
+    db.Database.Migrate();   // replaces EnsureCreated()
+
     if (app.Environment.IsDevelopment())
     {
-        //DbSeeder.SeedTestData(db);// disable seed data
+        // DbSeeder.SeedTestData(db);
     }
 }
 

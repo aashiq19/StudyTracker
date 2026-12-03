@@ -10,8 +10,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace StudyTracker.Migrations
 {
     [DbContext(typeof(StudyTrackerContext))]
-    [Migration("20261125234053_study review")]
-    partial class studyreview
+    [Migration("20261203233722_Initial migration using SQLite")]
+    partial class InitialmigrationusingSQLite
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -105,6 +105,10 @@ namespace StudyTracker.Migrations
 
                     b.Property<bool>("IsReviewed")
                         .HasColumnType("INTEGER");
+
+                    b.Property<string>("Notes")
+                        .HasMaxLength(300)
+                        .HasColumnType("TEXT");
 
                     b.Property<DateTime?>("ReviewedAt")
                         .HasColumnType("TEXT");

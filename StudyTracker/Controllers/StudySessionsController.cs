@@ -107,15 +107,15 @@ public class StudySessionsController : Controller
 
         var tomorrow = now.Date.AddDays(1);
         var dueReviews = await _context.StudyReviews
-    .AsNoTrackingWithIdentityResolution()
-    .Include(r => r.StudySession)
-        .ThenInclude(s => s!.Course)
-    .Include(r => r.StudySession)
-        .ThenInclude(s => s!.Reviews)
-    .Where(r => !r.IsReviewed && r.DueDate < tomorrow)
-    .OrderBy(r => r.DueDate)
-    .ThenBy(r => r.IntervalDays)
-    .ToListAsync();
+            .AsNoTrackingWithIdentityResolution()
+            .Include(r => r.StudySession)
+            .ThenInclude(s => s!.Course)
+            .Include(r => r.StudySession)
+            .ThenInclude(s => s!.Reviews)
+            .Where(r => !r.IsReviewed && r.DueDate < tomorrow)
+            .OrderBy(r => r.DueDate)
+            .ThenBy(r => r.IntervalDays)
+            .ToListAsync();
 
 
 

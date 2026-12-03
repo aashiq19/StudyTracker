@@ -18,8 +18,6 @@ powershell
 dotnet publish -c Release -r win-x64 --self-contained true -o "C:\Apps\StudyTracker" 
 ```
 
-Use code with caution.
-
 Step 3: Add the One-Click Launcher Inside C:\Apps\StudyTracker
 
 Create a file named Start StudyTracker.bat inside C:\Apps\StudyTracker with these exact 4 lines:
@@ -31,8 +29,6 @@ cd /d "%~dp0"
 start "" "<http://localhost:5050>"
 StudyTracker.exe --urls "<http://localhost:5050>"
 ```
-
-Use code with caution.
 
 Step 4: Use It Yourself & Share with Your Friend
 

@@ -103,6 +103,10 @@ namespace StudyTracker.Migrations
                     b.Property<bool>("IsReviewed")
                         .HasColumnType("INTEGER");
 
+                    b.Property<string>("Notes")
+                        .HasMaxLength(300)
+                        .HasColumnType("TEXT");
+
                     b.Property<DateTime?>("ReviewedAt")
                         .HasColumnType("TEXT");
 
